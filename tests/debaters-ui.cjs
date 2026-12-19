@@ -58,6 +58,8 @@ const src=html.replace(/\}\)\(\);\s*<\/script>/,()=>`
        await client.send('Input.dispatchTouchEvent',{type,touchPoints:box?[{x:box.x+box.width/2,y:box.y+box.height/2}]:[]});
      }
      await client.detach();
+     assert.equal(await page.evaluate(()=>window.getSelection().toString()),'');
+     assert.equal(await right.evaluate(node=>getComputedStyle(node.lastElementChild||node).userSelect),'none');
      assert.deepEqual(await faces(),before);assert(await el('qiaoshuiDone').isDisabled());
      await tap('qiaoshuiTile 0 0');assert.equal(await left.getAttribute('aria-pressed'),'true');assert(await el('qiaoshuiDone').isDisabled());
      await tap('qiaoshuiTile 1 1');await snap('swap');await tap('qiaoshuiDone');
