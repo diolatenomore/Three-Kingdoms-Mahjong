@@ -1,0 +1,54 @@
+/* 牌桌动作层独立于重绘和结算弹窗，所有输入穿透。 */
+#actionFX{position:fixed;inset:0;z-index:12;overflow:hidden;pointer-events:none;display:grid;place-items:center}
+#overlay:not([hidden])~#actionFX{visibility:hidden}
+.burst{position:absolute;width:min(600px,116vw,82vh);animation:fxFade .9s both}
+body:has(.blindTiles) .burst{width:min(24vw,19vh,142px);top:42px;left:3vw}
+.burst[data-action="胡"]{animation-duration:1.28s;width:min(700px,123vw,91vh)}
+.burst svg{display:block;overflow:visible;width:100%;filter:drop-shadow(0 6px 8px #10060380)}
+.fxWash{animation:fxSweep .26s cubic-bezier(.12,.65,.25,1) both}
+.fxScatter{animation:fxScatter .56s ease-out both}
+.fxCircle{animation:fxCircle .54s ease-out both}
+.fxType{animation:fxStrike .31s .04s both}
+.burst[data-action="吃"] .fxType{animation-name:fxSlice}
+.burst[data-action="亮牌"] .fxType{animation:fxSweep .32s .05s ease-out both}
+.burst[data-action="胡"] .fxType{animation-duration:.42s}
+.fxSeal{animation:fxStamp .21s .25s ease-out both}
+@keyframes fxFade{0%,72%{opacity:1}100%{opacity:0;transform:translateY(-6px) scale(1.04)}}
+@keyframes fxStrike{0%{opacity:0;transform:scale(1.75)}45%{opacity:1;transform:scale(.93)}100%{transform:none}}
+@keyframes fxSlice{0%{opacity:0;transform:translate(-140px,24px) skewX(-24deg)}43%{opacity:1;transform:translate(9px,-4px) scale(1.07)}100%{transform:none}}
+@keyframes fxStamp{0%{opacity:0;transform:scale(1.65)}60%{opacity:1;transform:scale(.88)}100%{transform:none}}
+@keyframes fxScatter{0%{opacity:0;transform:scale(.3)}30%{opacity:.93;transform:scale(.91)}100%{opacity:.83;transform:none}}
+@keyframes fxCircle{0%{opacity:0;transform:scale(.45) rotate(-95deg)}47%{opacity:.98;transform:scale(.96) rotate(-10deg)}100%{transform:none}}
+@keyframes fxSweep{0%{clip-path:polygon(-10% 0,-10% 0,-35% 100%,-35% 100%)}100%{clip-path:polygon(-10% 0,140% 0,115% 100%,-35% 100%)}}
+body:has(.burst[data-action="胡"]) .result{animation:fxResult 1.24s both}
+@keyframes fxResult{0%,78%{visibility:hidden;opacity:0}100%{visibility:visible;opacity:1}}
+@media(prefers-reduced-motion:reduce){body:has(.burst[data-action="胡"]) .result{visibility:hidden}}
+.basicFlights{z-index:13}.basicFlights .flyingTile{opacity:0}.basicFlights .tile{outline-width:1px}
+.shuffleFlight{z-index:14}.shuffleFlight .flyingTile{opacity:0}
+
+#overlay:not([hidden])~.basicFlights{visibility:hidden}
+.motionNote{position:absolute;opacity:0;z-index:2;white-space:nowrap;padding:4px 10px;font:700 clamp(12px,1.15vw,17px)/1.25 var(--kai);color:#ffe6a3;background:linear-gradient(100deg,#173a33,#17241f 75%);border:1px solid #d6ad6a;border-radius:5px;box-shadow:0 3px 9px #001c1890;letter-spacing:.03em}
+.motionForm{position:absolute;transform:translate(-50%,-50%);opacity:0;filter:drop-shadow(0 0 8px #ffe18c)}
+.motionForm .portrait{width:var(--size);height:var(--size);display:block}
+.eventFlight{pointer-events:auto;z-index:15;background:radial-gradient(ellipse at center,#05181377,transparent 72%)}
+.eventFlight .flyingTile,.turnArrow{opacity:0}
+.eventFlight>button{position:absolute;right:10px;top:7px;color:#ffe7ae;border:1px solid #b99760;border-radius:6px;background:#20271f;padding:5px 12px;font:600 14px var(--kai);z-index:3}
+.turnArrow{position:absolute;color:#ffdf92;line-height:1;text-shadow:0 2px 8px #100901}
+.compass b.lowWall{color:#ff9d77;text-shadow:0 1px 6px #741b09}
+.badge.sealed .portrait{filter:grayscale(.78)}
+.badge.sealed .portrait:after{content:'封';position:absolute;right:10%;bottom:6%;background:#942016;color:#ffedbb;border:1px solid #f3cf91;font:bold clamp(12px,1.3vw,18px)/1.2 var(--kai);padding:0 2px;transform:rotate(-10deg)}
+.standing.fallen .portrait{filter:grayscale(1)}
+.reserve:not(.trim,.recast) .picked .tile{outline-color:#da9f31;box-shadow:0 0 10px #d79227}
+.motionNote.lifeUp{background:#0e4b39;border-color:#88e6b8;color:#baffd7}
+.motionNote.lifeDown{background:#71271e;border-color:#efa875;color:#fff0ca}
+.motionNote.lifeDown,.motionNote.lifeUp{font-size:clamp(15px,1.5vw,21px)}
+.motionNote .chargeMeter{display:block;height:3px;margin-top:3px;background:#fff2c429;overflow:hidden;border-radius:2px}
+.chargeMeter i{display:block;height:100%;background:#ffda7e;transform-origin:left}
+@media(max-width:660px){
+ .motionNote.lifeDown,.motionNote.lifeUp{font-size:13px;letter-spacing:0;padding:4px 5px}
+ .motionNote.lifeDown{word-spacing:-2px}
+}
+@media(prefers-reduced-motion:no-preference){
+ body:has(.burst[data-action="胡"]) .cover:has(.warResult){animation:fxBackdrop 1.24s both}
+ @keyframes fxBackdrop{0%,67%{backdrop-filter:none;background:transparent}100%{backdrop-filter:blur(4px);background:#0816159e}}
+}

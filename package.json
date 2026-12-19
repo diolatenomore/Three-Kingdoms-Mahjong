@@ -1,0 +1,16 @@
+{
+  "name": "sanguo-queyi",
+  "private": true,
+  "description": "三国雀弈 · 单文件离线麻将",
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "build": "node scripts/build.cjs",
+    "check": "node scripts/build.cjs --check",
+    "test": "npm run check && node scripts/test.cjs",
+    "test:logic": "npm run check && node scripts/test.cjs --logic",
+    "test:ui": "npm run check && node scripts/test.cjs --ui"
+  },
+  "devDependencies": {
+    "playwright": "1.62.1"
+  }
+}
