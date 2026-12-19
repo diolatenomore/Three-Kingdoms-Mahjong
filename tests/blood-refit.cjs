@@ -9,8 +9,10 @@ function verify(){
  assert.equal(pool.length,22);
  try{
    for(let j=0;j<pool.length;j++){
-     Math.random=()=>(j+.5)/pool.length;
-     assert.equal(rollEvent(),pool[j]);
+     let draws=0;
+     Math.random=()=>draws++===0?(j+.5)/pool.length:0;
+     assert.equal(rollEvent(),pool[j]===18?pool[0]:pool[j]);
+     assert.equal(draws,pool[j]===18?2:1);
    }
  }finally{Math.random=rand}
  G.previousEvents=[7,5];G.currentEvents=[9];

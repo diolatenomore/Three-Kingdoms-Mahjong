@@ -29,7 +29,7 @@ function verify(){
  function check(a,b,seats){
    const pair=[a,b],prev=[5,7,13].find(i=>!pair.includes(i));
    const heroes=[0,3,6,7].map((v,i)=>seats.includes(i)?v:null);
-   init(0,heroes,2,{id:26},0);
+   init(0,heroes,2,{id:26},0,pair.includes(18));
    G.currentEvents=[prev];G.nextEvent=8;G.turnNo=7*seats.length;
    let calls=0;
    rollEvent=()=>{
@@ -70,6 +70,27 @@ function verify(){
    assert.deepEqual(G.ps.map(p=>p.id),heroes);
    assert.deepEqual(cards(),full);
  }
+ init(0,[0,3,6,7],2,{id:26},0);
+ // 乱世两次都先抽到桃园结义，重抽后仍只记录两个实际生效的事件。
+ G.currentEvents=[5];G.turnNo=8;
+ const draws=[18,17,18,25];
+ try{
+   Math.random=()=>{
+     const id=draws.shift(),pool=eventPool().filter(i=>id===18||i!==18);
+     assert(pool.includes(id));
+     return (pool.indexOf(id)+.5)/pool.length;
+   };
+   worldTurn();startEvent();startEvent();
+   assert.deepEqual(draws,[]);
+   assert.deepEqual(G.currentEvents,[17,25]);
+   assert.equal(G.pending,0);
+ }finally{Math.random=rand}
+ init(0,[0,3,6,7],2,{id:26},0,true);
+ G.ps.forEach((p,i)=>p.hp=[1,3.5,4,0][i]);
+ assert(eventPool().includes(18));
+ G.pending=1;announce(18);startEvent();
+ assert.deepEqual(G.ps.map(p=>p.hp),[2,4,4,0]);
+ assert(!active(18));
  let seed=319,ok=0,blocked=0;
  try{
    Math.random=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296);

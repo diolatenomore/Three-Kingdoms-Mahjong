@@ -543,7 +543,7 @@ function prepareTableMotion(){
      const {kind,i,id,delta,title}=cue;
      const rack=rackSelector(i);
      if(kind==='heal'){
-       caption(i,'+0.5 血',210,null,'lifeUp');
+       caption(i,'+'+(delta??0.5)+' 血',210,null,'lifeUp');
        const heart=document.querySelectorAll(rack+' .vital svg')[Math.ceil(G.ps[i].hp)-1];
        heart?.animate([{transform:'scale(.7)'},{transform:'scale(1.65)',filter:'drop-shadow(0 0 5px #91ffc8)'},{transform:'none'}],{delay:180/rate,duration:450/rate});
      }else if(kind==='charge'||kind==='ready'){
@@ -836,7 +836,7 @@ async function playEvents(batch){
        if(nodes)flipTiles(document.querySelectorAll(nodes),rate);
        pulse($('.eventLine'));
        const hints={1:'可吃任意一家',2:'禁吃、碰、明杠',11:'新弃牌扣放 · 仅可胡',12:'每家公开五张手牌',
-         15:'摸牌前可额外摸打一次',17:'公开牌顶',18:'同点数可跨花色配对或成刻',25:'手牌实时公开',
+         15:'摸牌前可额外摸打一次',17:'公开牌顶',18:'存活玩家回复 1 血',25:'手牌实时公开',
          26:'正常摸牌后可换一张',27:'吃、碰、杠、亮牌后可换一张',29:'同点数或任意字牌可作将',
          30:'牌顶二选一',31:'可改取公共牌'};
        tag(hints[id]||eventName(id,value),mid,0,nodes?760:680);

@@ -68,6 +68,16 @@ function verify(){
    assert.equal(G.phase,'fury');play(0);G.ai=[];resolveClaim();drawn('咆哮');
    p=turn(17,1,mode);play(12);G.ai=[];resolveClaim();assert.equal(G.phase,'wind');
    scatter(1);assert.equal(G.phase,'draw');assert.equal(G.deck.length,1);assert.deepEqual(G.pile,[]);
+   p=turn(13,1,mode);
+   p.hand.pop();G.last={normal:true};afterPass();assert.equal(G.phase,'moon');
+   moon(3,2);
+   assert.equal(p.hand.length,13);assert(p.hand.includes(0)&&!p.hand.includes(31));
+   assert(!G.pile.includes(31)&&G.deck.includes(31)); // 下家从刚形成的弃牌区回洗
+   p=turn(13,2,mode,1);
+   p.hand=[0,1,2,3,4,5,9,10,11,18,19,27,28];G.deck=[20,30];
+   G.last={normal:true};afterPass();
+   assert.equal(shanten(p),0);assert(p.hand.includes(20));assert.deepEqual(G.deck,[30]);
+   assert(G.movements.filter(m=>m.skill==='闭月').every(m=>m.t===null));
    p=turn(13,0,mode);play(0);G.ai=[];resolveClaim();drawn('闭月');
    p=turn(16,0,mode);assert(canGift(p));G.ps[1].hand=hand.slice(0,13);gift(1,13);assert.equal(G.phase,'turn');assert.equal(G.source,'仁德');assert.equal(p.hand.length,14);
    p=turn(16,0,mode);G.ps[1].hand=[0,1,2,3,4,5,9,10,11,18,19,20,29];gift(1,13);

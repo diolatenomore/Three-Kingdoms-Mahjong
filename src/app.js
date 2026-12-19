@@ -775,8 +775,9 @@ function special(){
    }).join('')+'</div>';
    if(p.round&&!G.assigning)foot=btn('keep','保留'+HERO[p.id][2]+'，继续摸牌','primary');
  }else if(G.phase==='moon'){
-   title='闭月 · 牌堆顶';sub='可指定一名对手随机弃置一张手牌并摸走牌顶，也可保留或弃置牌顶。';
-   content='<div class="moonCard">'+tile(G.deck[0])+'<b>'+name(G.deck[0])+'</b></div>'+targets();
+   title='闭月 · 牌堆顶';sub='点选自己的手牌弃置并摸走牌顶，或指定一名对手随机弃一张并摸走牌顶。';
+   content='<div class="moonCard">'+tile(G.deck[0])+'<b>'+name(G.deck[0])+'</b></div>'+
+     '<div class="resourceTiles guHand">'+mine().hand.map((t,i)=>btn('moon 3 '+i,tile(t),'','aria-label="弃置'+name(t)+'并摸走牌顶"')).join('')+'</div>'+targets();
    foot=btn('moon 0','留在牌顶')+btn('moon 1','弃置牌顶','primary');
  }else if(G.phase==='wind'){
    title='国色 · '+lastName();sub='指定一名对手，令其随机弃置最多两张手牌，再从牌顶补足。';
@@ -1132,7 +1133,7 @@ function click(code,el){
    else gift(a,G.selected);
    break;
   case 'returnConfirm':if(G.phase==='return')returnCard(G.selected);else acceptGift(G.selected);break;
-  case 'moon':moon(a);break;
+  case 'moon':moon(a,b);break;
   case 'gift':G.phase='gift';break;
   case 'cancelGift':G.phase='turn';break;
   case 'chain':play(G.selected,true);audio('tile');break;

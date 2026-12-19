@@ -506,7 +506,7 @@ function affinity(p,h,t){
    else if(x<27&&y<27&&(x/9|0)===(y/9|0)){
      if(skilled(p,6))d=Math.min(d,9-d);
      val+=d===1?2:d===2?1:0;
-   }else if((skilled(p,7)||active(18)||active(29))&&x<27&&y<27&&x%9===y%9)val+=1.3;
+   }else if((skilled(p,7)||active(29))&&x<27&&y<27&&x%9===y%9)val+=1.3;
    else if(active(29)&&x>=27&&y>=27)val+=1.3;
  }
  return val;
@@ -692,10 +692,6 @@ function publicGroups(p,claim=null,all=false){
    for(const id of [p.id,p.extra]){
      const rule=ruleID(p,id);
      if(rule)for(const group of tables[rule].sets)match(sources,group,id===7?'明刻':'明顺',skills.concat(id));
-   }
-   if(active(18))for(let n=0;n<9;n++){
-     const mates=peachMates(n);
-     for(const a of mates)for(const b of mates)for(const d of mates)if(a<=b&&b<=d&&a!==d)match(sources,[a,b,d],'明刻',skills);
    }
  }
  scan();

@@ -19,7 +19,7 @@ const catalog=[
  ['破釜沉舟','正常摸牌前可额外摸打一张，打出的牌不能被吃/碰/杠。',2,Infinity],
  ['逐鹿中原','亮出六张公共牌。按随机顺序，每家用一张手牌换取一张公共牌。交换结束后弃置剩余公共牌。',1],
  ['未卜先知','牌堆顶最多五张牌对所有人公开，左边第一张最先摸到。摸牌或调整牌序后立即更新。',0,'interval'],
- ['桃园结义','同点数的万、筒、条可以混合配对或成刻，包含七对、碰和亮牌。顺子仍需同花色，杠仍需四张相同牌。',2,'interval'],
+ ['桃园结义','血战中，所有存活玩家立即回复 1 血，最高 4 血。已阵亡者不回复。非血战抽到此事件时重抽。',2],
  ['指鹿为马','随机指定一种数牌视作另一种数牌。按新牌面计算手牌与胡牌，吃碰杠和亮牌仍按原牌面。',1,'interval'],
  ['煮酒论英雄','每名存活玩家换成一名新的随机武将，保留手牌、牌组和血量。小局结束后恢复原武将。',2,Infinity],
  ['左右逢源','各家从三个随机副技能中选一项，本局与原技能同时生效，主动技能分别计次。点头像可查看双技能。',2],
@@ -98,7 +98,10 @@ function eventPool(){
     &&!(id===11&&(active(1)||active(2)))
     &&!(id===9&&!G.ps.some(p=>p.hand.some(t=>t<27))));
 }
-function rollEvent(){return randomOf(eventPool())}
+function rollEvent(){
+ const pool=eventPool(),id=randomOf(pool);
+ return id===18&&!blood()?randomOf(pool.filter(i=>i!==18)):id;
+}
 function worldTurn(){
  G.turnNo++;
  const perRound=living().length;
@@ -157,6 +160,17 @@ function startEvent(){
  // 抽中时不足就中止本批，结算完成后还需防止另一事件消耗了所需牌数。
  const required={15:2,16:6,30:2,31:4}[id];
  if(required&&!requireWall(required,catalog[id][0]))return;
+ if(id===18){
+   const healed=[];
+   if(blood())for(const i of living()){
+     const p=ps[i],delta=Math.min(1,4-p.hp);
+     if(delta<=0)continue;
+     p.hp+=delta;
+     tableCue?.('heal',{i,delta});
+     healed.push(label(i)+' +'+delta+' 血');
+   }
+   return endEvent(healed.join('，')||'无人需要回血');
+ }
  if(catalog[id][3]){
    G.effects[id]=catalog[id][3]==='interval'?G.nextEvent:Infinity;
    if(id>=17)return startNewEvent(e);
@@ -524,5 +538,5 @@ function botTrick(p){
  if(ids.includes(2)&&shanten(p)>0)return spendTrick(p,offerIndices(p,Math.min(p.hand.length,3,shanten(p))),null,2);
  if(ids.includes(1))spendTrick(p,[],chooseTarget(),1);
 }
-function peachMates(t){return [t%9,9+t%9,18+t%9]}
+function sameRank(t){return [t%9,9+t%9,18+t%9]}
 function distance(from,to){return ((to-from)*(active(23)?-1:1)+4)%4}

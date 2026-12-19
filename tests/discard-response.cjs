@@ -15,7 +15,15 @@ window.discardCase=({id,t,need,from=1,rule=-1,rate=4})=>{
  play(13);pump();
  return Array.from(document.querySelectorAll('.acts button'),b=>b.textContent);
 };
-window.readCase=()=>({phase:G.phase,hand:mine().hand,melds:mine().melds,log:G.log,moving});
+window.moonCase=()=>{
+ clearTimeout(timer);hideDialog();clearAction();stopVoice();
+ init(13,[13,3,4,6],0,{id:-1},0);
+ G.cur=0;G.phase='turn';G.source='摸牌';
+ mine().hand=[0,1,2,3,4,5,9,10,11,18,19,20,27,33];
+ for(const q of G.ps.slice(1))q.hand=mine().hand.slice(0,13);
+ G.deck=[28,29,30,31];play(13);pump();
+};
+window.readCase=()=>({pile:G.pile,phase:G.phase,hand:mine().hand,melds:mine().melds,log:G.log,moving});
 })();</script>`);
 
 (async()=>{
@@ -54,6 +62,13 @@ window.readCase=()=>({phase:G.phase,hand:mine().hand,melds:mine().melds,log:G.lo
    assert.deepEqual(await start({...white,rule:2}),[]);
    assert((await state()).log[0].includes('闭关锁国'));
    await page.waitForFunction(()=>readCase().log.some(s=>s.includes('发动「闭月」')));
+   await page.waitForFunction(()=>!readCase().moving);
+   await page.evaluate(()=>moonCase());
+   await tap('moon 3 12');
+   const own=await state();
+   assert(own.pile.includes(27));
+   assert.equal(own.hand.length,13);
+   assert(own.hand.includes(28)&&!own.hand.includes(27));
    assert.deepEqual(errors,[]);
    console.log('白板碰、风牌碰、上家吃牌、主动过牌和闭关锁国检查通过');
  }finally{await browser.close()}

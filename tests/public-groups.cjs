@@ -23,7 +23,7 @@ function test(){
  }
  for(const [id,type,tiles] of [
    [6,'吃',[7,8,0]],[6,'吃',[8,0,1]],[18,'吃',[9,11,13]],[17,'吃',[27,29,30]],
-   [7,'碰',[4,13,22]],[19,'碰',[31,32,33]],[19,'碰',[32,32,33]],
+   [7,'碰',[4,4,13]],[7,'碰',[13,22,22]],[7,'碰',[4,13,22]],[19,'碰',[31,32,33]],[19,'碰',[32,32,33]],
    [1,'吃',[0,10,11]],[1,'碰',[2,11,11]]
  ]){
    const sorted=copySort(tiles);
@@ -84,12 +84,13 @@ function test(){
  G.rule=1;assert.equal(claim(0,2)[0].type,'吃');
  G.rule=-1;G.effects[23]=2;assert.deepEqual(claim(0),[]);assert.equal(claim(0,1)[0].type,'吃');
  p=boot(0,[7,8,0]);assert.deepEqual(openChoices(p),[]);
- p=boot(7,[0,0,9]);assert.deepEqual(openChoices(p),[]);
+ p=boot(7,[0,0,9,...rest]);assert(winning(p));assert.equal(shanten(p),-1);
+ assert(!winning(p,[0,9,3,4,5,12,13,14,21,22,23,30,30,30]));
  boot(0,[]);G.cur=1;G.ps[1].id=6;G.ps[1].hand=[7,8,0,16,17,9,25,26,18,3,5,30,30,31];
  protectHand(G.ps[1]);assert.deepEqual(G.ps[1].melds[0].tiles,[0,7,8]);
  assert.deepEqual(calls,[['亮牌',3]]); // 武将为周瑜，借用铁骑。
- p=boot(0,[0,9,18]);G.effects[18]=2;assert(openGroup(0));
- delete G.effects[18];assert(winning(p,rest));
+ p=boot(0,[0,9,18]);p.extra=7;assert(openGroup(0));
+ delete p.extra;assert(winning(p,rest));
  p=boot(0,[0,1,20]);G.alias=[20,2];assert.deepEqual(openChoices(p),[]);
  p=boot(1,[7,17,9]);p.extra=6;assert(openGroup(0));assert.deepEqual(cues,[1,6]);
  p=boot(2,[0,1,31]);p.extra=18;assert.deepEqual(openChoices(p),[]);
@@ -123,9 +124,9 @@ function test(){
        assert.deepEqual(claim(tiles[i]),[],modes[mode]+who(mine())+faces(tiles));
      }
    }
-   p=boot(0,[0,9,18]);G.mode=mode;G.war=war;G.rule=0;G.value=0;G.effects[18]=2;
+   p=boot(0,[0,9,18]);G.mode=mode;G.war=war;G.rule=0;G.value=0;p.extra=7;
    assert.deepEqual(claim(9).map(o=>o.need),[[9,18]]);
-   p.extra=7;delete G.effects[18];assert.deepEqual(claim(9),[]);
+   delete p.extra;assert.deepEqual(claim(9),[]);
    G.ps[1].id=7;G.ps[1].hand=[0,18];assert.deepEqual(options(1),[]);
    p.hand=[9,10,0];assert.equal(claim(11)[0].type,'吃');
    p.hand=[0,0,0];claim(0);

@@ -365,6 +365,8 @@ function afterPass(){
    if(p.id===13&&!cooldown(p)){
      if(!requireWall(1,'闭月'))return;
      if(!G.cur){G.phase='moon';return}
+     const pick=bestDiscard(p,p.hand.concat(G.deck[0]));
+     if(pick.i<p.hand.length&&pick.s<shanten(p))return moon(3,pick.i);
      return moon(2,chooseTarget());
    }
    if(skilled(p,17)&&G.last.t>=27&&G.last.t<=30){
@@ -724,6 +726,16 @@ function moon(mode,i){
    useSkill(actor(),'，弃置牌顶一张牌');
  }
  if(mode===2)replaceRandom(i,1,'闭月');
+ if(mode===3){
+   const p=actor(),t=p.hand[i];
+   if(t==null)return;
+   useSkill(p,'，弃置一张手牌并摸走牌顶');
+   transfer('闭月',G.cur,9,t,i);
+   const got=discardAndDraw(p,[i],'闭月');
+   if(!got)return;
+   transfer('闭月',4,G.cur,got[0],-1,-1,1);
+   markChange(G.cur,'闭月',[t],got);
+ }
  begin(nextSeat(G.cur));
 }
 function scatter(i){

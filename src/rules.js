@@ -7,13 +7,13 @@ const HERO=[
  ["曹操","魏","奸雄","主动","每回合","摸牌前可从任意一家的牌河或弃牌区取一张明牌，替代这次摸牌。",1],
  ["诸葛亮","蜀","观星","主动","每回合","摸牌前可重排牌顶「存活人数＋1」张牌。与原序相比，每有一处牌面不同，下回合少看 1 张。减至 0 张时跳过观星。",1],
  ["马超","蜀","铁骑","被动","常驻","同花色的八九一、九一二也算顺子，可以吃或亮牌。",0],
- ["吕布","群","无双","被动","常驻","同点数的万、筒、条各一张可组成刻子，可以碰或亮牌。",0],
+ ["吕布","群","无双","被动","常驻","同点数的万、筒、条可任意混合组成刻子，可以碰或亮牌。",0],
  ["张飞","蜀","咆哮","被动","吃、碰、亮牌","亮牌不限次数。每次吃、碰或亮牌后额外摸一张，再额外打出一张。额外弃牌只能被胡，整理后可以自摸或继续亮牌。",0],
  ["司马懿","魏","鬼才","被动","每次打牌","你打出的牌，其他人不能吃、碰、杠或胡。弃牌留在牌河，轮到下家正常摸牌。",0],
  ["张辽","魏","突袭","主动","每回合","摸牌前，指定一名对手，随机抽取其一张手牌。抽后可胡牌，由对方点炮并补摸一张。若不胡，从手中选一张还给对方，然后正常摸牌。",1],
  ["陆逊","吴","连营","主动","同轮不限次","正常摸牌后，双击字牌或用「连营」打出。无人响应就再摸一张，同轮可连续发动。点「仅出牌」可停止。",0],
  ["吕蒙","吴","克己","蓄力","上限 5 点","未吃碰杠的回合结束时蓄力 1 点。每回合摸牌后可发动一次，消耗 X 点蓄力（至少 1 点），查看牌堆顶 X＋1 张牌。可自由排序，也可与手牌反复交换。",1],
- ["貂蝉","群","闭月","主动","每回合","正常出牌无人响应后查看牌顶。可让一名对手随机弃置一张手牌并摸走牌顶，也可保留或弃置牌顶。",1],
+ ["貂蝉","群","闭月","主动","每回合","正常出牌无人响应后查看牌顶。可自选一张手牌弃置并摸走牌顶，或让一名对手随机弃置一张手牌并摸走牌顶，也可保留或弃置牌顶。",1],
  ["左慈","群","化身","开局","摸牌前改选","开局从三名未登场武将中选一项技能。从自己的第二次正常摸牌起，若上回合未主动使用借来的技能，摸牌前可改选。自动触发和蓄力不计。改选清空原技能及其蓄力。血战每小局结束获得一次重铸，可累积。改选时可随机替换一项未选技能。",0],
  ["黄月英","蜀","集智","主动","每回合","摸牌前指定一个点数、风牌或三元牌，从牌堆取出第一张符合条件的牌。若没有，正常摸牌。",1],
  ["刘备","蜀","仁德","蓄力","上限 10 点","每回合摸牌后可赠一张手牌，蓄力 1 点。对方可胡，算你点炮。未胡则对方弃置一张手牌，你补一张。出牌或赠牌点炮时，可消耗 10 点蓄力转给一名未胡对手。",1],
@@ -56,10 +56,14 @@ const tables=seq(tianBase+3).map(id=>{
  const sets=id===0?types.map(t=>[t,t,t]):[];
  function add(a,special=true){
    if(!id||special)sets.push(a);
-   a.forEach((t,i)=>{const rest=without(a,i);g[t].push(rest);for(let r of rest)if(!d[t].includes(r))d[t].push(r)});
+   a.forEach((t,i)=>{if(i&&t===a[i-1])return;const rest=without(a,i);g[t].push(rest);for(let r of rest)if(!d[t].includes(r))d[t].push(r)});
  }
  for(let s of [0,9,18])for(let i=0;i<(id===6?9:7);i++)add([s+i,s+(i+1)%9,s+(i+2)%9],i>=7);
- if(id===7)for(let i=0;i<9;i++)add([i,i+9,i+18]);
+ if(id===7)for(let i=0;i<9;i++){
+   // 按花色升序枚举混合刻子，同花色刻子已在通用表中。
+   for(let a=i;a<27;a+=9)for(let b=a;b<27;b+=9)for(let c=b;c<27;c+=9)
+     if(a!==c)add([a,b,c]);
+ }
  if(id===17)for(let i=0;i<4;i++)add(without([27,28,29,30],i));
  if(id>=tianBase){
    const s=(id-tianBase)*9;
@@ -70,14 +74,13 @@ const tables=seq(tianBase+3).map(id=>{
 HERO[-1]=['','群','封印','被动','整局','太平盛世期间武将技能全部失效。',0];
 tables[-1]=tables[0];
 const memo=new Map(),combos=new Map();
-function patterns(id,other,cross){
- const key=(id+1)*64+(other+1)*2+Number(cross);
+function patterns(id,other){
+ const key=(id+1)*64+(other+1)*2;
  if(combos.has(key))return combos.get(key);
  const g=[],d=[];
  for(const t of types){
    const groups=tables[id].g[t].slice(),mates=new Set(tables[id].d[t]);
    if(other)groups.push(...tables[other].g[t]);
-   if(cross&&t<27)for(const a of peachMates(t))for(const b of peachMates(t))if(b>=a)groups.push([a,b]);
    const seen=new Set();
    g.push(groups.filter(([x,y])=>{
      const n=Math.min(x,y)*34+Math.max(x,y);
@@ -100,20 +103,20 @@ function effective(p,hand,claim=false){
 }
 function shanten(p,hand=p.hand,open=p.melds.length){
  let a=effective(p,hand);
- let id=ruleID(p,p.id),other=ruleID(p,p.extra),cross=active(18);
- let k=String.fromCharCode(id,other,Number(cross)+2*active(29),open,...a),v=memo.get(k);
+ let id=ruleID(p,p.id),other=ruleID(p,p.extra);
+ let k=String.fromCharCode(id,other,Number(active(29)),open,...a),v=memo.get(k);
  if(v!==undefined)return v;
- v=solve(id,a,open,false,other,cross);
+ v=solve(id,a,open,false,other);
  if(memo.size>70000)memo.clear();
  memo.set(k,v);return v;
 }
 function winning(p,hand=p.hand,claim=false){
  let a=effective(p,hand,claim);
  if(a.length!==hand.length||p.melds.some(blockedGroup))return null;
- return solve(ruleID(p,p.id),a,p.melds.length,true,ruleID(p,p.extra),active(18))
+ return solve(ruleID(p,p.id),a,p.melds.length,true,ruleID(p,p.extra))
 }
 // 深度优先拆分暗手。向听数为 0 时听牌，-1 为已胡；结算时同时记录有效分组。
-function solve(id,a,open,trace,other=0,cross=false){
+function solve(id,a,open,trace,other=0){
  const flexible=active(29);
  // 武圣的红中与祥瑞赖子共用同一套拆牌规则。
  const c=Array(34).fill(0),wusheng=id===2||other===2;
@@ -129,17 +132,6 @@ function solve(id,a,open,trace,other=0,cross=false){
    if(best<0)return trace?{kind:'十三幺',groups:[orphans.concat(orphans.find(t=>c[t]>1)??0)]}:-1;
    let n=0,odds=0,ps=[],left=wild;
    for(let t of types){
-     if(cross&&t<27){
-       if(t>=9)continue;
-       const mixed=peachMates(t).flatMap(x=>Array(c[x]).fill(x));
-       n+=mixed.length>>1;
-       if(mixed.length%2)odds++;
-       if(trace){
-         for(let j=1;j<mixed.length;j+=2)ps.push([mixed[j-1],mixed[j]]);
-         if(left&&mixed.length%2){ps.push([mixed.at(-1),mixed.at(-1)]);left--}
-       }
-       continue;
-     }
      n+=c[t]>>1;
      if(c[t]%2)odds++;
      if(trace){
@@ -154,7 +146,7 @@ function solve(id,a,open,trace,other=0,cross=false){
      return trace?{kind:'七对',groups:ps}:-1;
    }
  }
- const {g,d}=other||cross?patterns(id,other,cross):tables[id];
+ const {g,d}=other?patterns(id,other):tables[id];
  const floor=Math.max(-1,3*goal+1-a.length);
  // m 为还需要的面子，b 为已保留的搭子，h 为已选雀头。
  function visit(t,m,b,h,w,len){
@@ -187,7 +179,7 @@ function solve(id,a,open,trace,other=0,cross=false){
      if(realX)c[x]++;
    }
    // 成双成对只放宽普通雀头，不扩展七对、十三幺或面子。
-   if(!h&&(flexible||cross&&t<27))for(let x of t<27?peachMates(t):honorTiles){
+   if(!h&&flexible)for(let x of t<27?sameRank(t):honorTiles){
      if(x===t||!c[x])continue;
      c[x]--;if(trace)path.push([t,x]);
      visit(t,m,b,1,w,len-2);
